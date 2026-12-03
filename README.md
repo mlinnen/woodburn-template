@@ -13,6 +13,7 @@ A lightweight, browser-based utility that converts artwork and line drawings of 
 - **Live Split Preview:** Displays your uploaded artwork (including mirrored state) with live red dashed lines showing exactly where the page splits will occur before generating the PDF.
 - **Horizontal Mirroring:** One-click option to flip the image horizontally—essential when transferring patterns onto wood via **heat transfer** or **acetone toner transfer** methods.
 - **Installable PWA & Offline Support:** Install directly onto your phone, tablet, or desktop home screen (Android, iOS/iPadOS, Chrome, Edge). Caches the app shell and `jsPDF` library for full offline PDF generation, plus a **Share / Print PDF** button on mobile devices for direct AirPrint / print / Files export.
+- **Built-in About Page:** Includes an in-app **About** view (`#about`) summarizing how the tool works, its key features, and printing/assembly instructions for visitors who land directly on the app.
 - **Zero Installation / Client-Side Only:** Runs entirely in your browser from a single self-contained HTML file using [jsPDF](https://github.com/parallax/jsPDF) via CDN. Still works directly from disk (`file://`) with no server or build step required.
 
 ## Project Structure

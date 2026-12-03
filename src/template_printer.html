@@ -27,7 +27,52 @@
       touch-action: manipulation;
     }
     .card { background: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-    h2 { margin-top: 0; margin-bottom: 18px; font-size: 1.4rem; }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    h2 { margin: 0; font-size: 1.4rem; line-height: 1.25; }
+    .btn-nav {
+      background: #eef2f7;
+      color: #2b579a;
+      border: 1px solid #d0dceb;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      width: auto;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .btn-nav:hover { background: #dde7f4; color: #1e3f72; }
+    .about-view[hidden], .generator-view[hidden] { display: none; }
+    .about-lead { margin: 0 0 16px; font-size: 0.95rem; line-height: 1.55; color: #333; }
+    .about-section { margin-bottom: 18px; }
+    .about-section h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      color: #2b579a;
+      border-bottom: 1px solid #e6ecf5;
+      padding-bottom: 5px;
+    }
+    .about-list { margin: 0; padding-left: 20px; font-size: 0.9rem; line-height: 1.55; color: #333; }
+    .about-list li { margin-bottom: 6px; }
+    .about-list li:last-child { margin-bottom: 0; }
+    .about-footer {
+      font-size: 0.85rem;
+      color: #555;
+      background: #eef2f7;
+      padding: 10px 12px;
+      border-radius: 4px;
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+    .about-footer a { color: #2b579a; font-weight: 600; text-decoration: none; }
+    .about-footer a:hover { text-decoration: underline; }
     .install-banner {
       display: none;
       align-items: center;
@@ -90,7 +135,12 @@
         padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
       }
       .card { padding: 14px; border-radius: 6px; }
-      h2 { font-size: 1.2rem; margin-bottom: 12px; }
+      .card-header { margin-bottom: 12px; gap: 8px; }
+      h2 { font-size: 1.2rem; }
+      .btn-nav { padding: 5px 10px; font-size: 0.82rem; }
+      .about-lead { font-size: 0.9rem; margin-bottom: 14px; }
+      .about-section { margin-bottom: 14px; }
+      .about-list { font-size: 0.86rem; }
       .install-banner { margin-bottom: 12px; padding: 8px 10px; font-size: 0.82rem; }
       .group { margin-bottom: 12px; }
       .row-2col { gap: 8px; margin-bottom: 12px; }
@@ -114,67 +164,105 @@
 <body>
 
 <div class="card">
-  <h2>1:1 Woodburn Template Generator</h2>
+  <div class="card-header">
+    <h2>1:1 Woodburn Template Generator</h2>
+    <button type="button" id="aboutToggleBtn" class="btn-nav" aria-controls="aboutView" aria-expanded="false">About</button>
+  </div>
 
-  <div id="installBanner" class="install-banner" role="region" aria-label="Install app">
-    <span id="installBannerText">Install this app for quick offline access on your device.</span>
-    <div class="install-banner-actions">
-      <button type="button" id="installAppBtn" class="btn-install">Install</button>
-      <button type="button" id="dismissInstallBtn" class="btn-dismiss" aria-label="Dismiss install banner">&times;</button>
+  <div id="generatorView" class="generator-view">
+    <div id="installBanner" class="install-banner" role="region" aria-label="Install app">
+      <span id="installBannerText">Install this app for quick offline access on your device.</span>
+      <div class="install-banner-actions">
+        <button type="button" id="installAppBtn" class="btn-install">Install</button>
+        <button type="button" id="dismissInstallBtn" class="btn-dismiss" aria-label="Dismiss install banner">&times;</button>
+      </div>
+    </div>
+    
+    <div class="group">
+      <label>1. Select Your Image:</label>
+      <input type="file" id="imageInput" accept="image/*">
+    </div>
+
+    <div id="previewContainer">
+      <label style="text-align:left;">Preview (Red dashed lines show page splits):</label>
+      <canvas id="previewCanvas"></canvas>
+    </div>
+
+    <div class="row-2col">
+      <div>
+        <label for="targetWidth">2. Target Width (Inches):</label>
+        <input type="number" id="targetWidth" value="17.0" step="0.1" min="0.5" inputmode="decimal">
+      </div>
+      <div>
+        <label for="targetHeight">Target Height (Inches):</label>
+        <input type="number" id="targetHeight" placeholder="Auto (Locked Ratio)" step="0.1" min="0.5" inputmode="decimal">
+      </div>
+    </div>
+
+    <div class="group">
+      <label for="orientationSelect">3. Page Orientation (US Letter 8.5" × 11"):</label>
+      <select id="orientationSelect">
+        <option value="auto" selected>Auto (Best Fit / Fewest Pages)</option>
+        <option value="landscape">Landscape (11" × 8.5")</option>
+        <option value="portrait">Portrait (8.5" × 11")</option>
+      </select>
+    </div>
+
+    <div class="group">
+      <label>Calculated Page Layout:</label>
+      <input type="text" id="pageLayout" readonly style="background: #e9ecef; font-weight: 600; color: #2b579a;" value="Select an image to calculate pages">
+    </div>
+
+    <div class="group">
+      <label class="checkbox-group">
+        <input type="checkbox" id="mirrorToggle">
+        <span>Mirror Image Horizontally (For Heat / Acetone Toner Transfer)</span>
+      </label>
+    </div>
+
+    <div class="button-stack">
+      <button type="button" id="generateBtn">Generate Multi-Page PDF</button>
+      <button type="button" id="shareBtn" class="btn-secondary">Share / Print PDF</button>
+    </div>
+
+    <div class="note">
+      <strong>Printing & Assembly Tip:</strong><br>
+      • Set your printer dialog to <strong>"Actual Size"</strong> or <strong>"Scale: 100%"</strong>.<br>
+      • Trim along the <strong>red dashed lines</strong> on adjacent pages, align them over the matching red dashed lines on neighboring pages, and tape together!
     </div>
   </div>
-  
-  <div class="group">
-    <label>1. Select Your Image:</label>
-    <input type="file" id="imageInput" accept="image/*">
-  </div>
 
-  <div id="previewContainer">
-    <label style="text-align:left;">Preview (Red dashed lines show page splits):</label>
-    <canvas id="previewCanvas"></canvas>
-  </div>
+  <div id="aboutView" class="about-view" hidden>
+    <p class="about-lead">
+      Convert artwork, photos, or line drawings of any size into <strong>true-to-scale (1:1), multi-page printable PDFs</strong> on standard US Letter (8.5" × 11") paper—built for <strong>pyrography (wood burning)</strong>, scroll saw, carving, and woodworking templates larger than a single sheet.
+    </p>
 
-  <div class="row-2col">
-    <div>
-      <label for="targetWidth">2. Target Width (Inches):</label>
-      <input type="number" id="targetWidth" value="17.0" step="0.1" min="0.5" inputmode="decimal">
+    <div class="about-section">
+      <h3>What It Does</h3>
+      <ul class="about-list">
+        <li><strong>Exact 1:1 Physical Scaling:</strong> Enter your desired width or height in inches; the other dimension automatically stays locked to your artwork's original aspect ratio.</li>
+        <li><strong>Smart Multi-Page Layout:</strong> Automatically calculates the grid (columns × rows) and chooses Landscape or Portrait for the fewest sheets, or lets you lock either orientation.</li>
+        <li><strong>Built-in Seam Overlap & Cut Guides:</strong> Guarantees at least 0.75" of overlap around every internal seam, marked with red dashed alignment lines and subtle <em>Page X of Y (Row R, Col C)</em> corner labels.</li>
+        <li><strong>Horizontal Mirroring:</strong> Flip your template with one click for <strong>heat-tool / transfer-tip</strong> or <strong>acetone toner</strong> transfers (leave unchecked for graphite or carbon tracing paper).</li>
+        <li><strong>Private & Offline-Ready:</strong> Everything runs locally in your browser—your images are never uploaded to a server. Install it on your phone or tablet for offline workshop use.</li>
+      </ul>
     </div>
-    <div>
-      <label for="targetHeight">Target Height (Inches):</label>
-      <input type="number" id="targetHeight" placeholder="Auto (Locked Ratio)" step="0.1" min="0.5" inputmode="decimal">
+
+    <div class="about-section">
+      <h3>Printing & Assembly</h3>
+      <ol class="about-list">
+        <li><strong>Print at 100% Scale:</strong> Choose <strong>"Actual Size"</strong> or <strong>"Scale: 100%"</strong> in your print dialog (avoid "Fit to Printable Area" or "Shrink to Fit").</li>
+        <li><strong>Arrange Your Sheets:</strong> Use the top-left corner label on multi-page printouts to lay out rows and columns in order.</li>
+        <li><strong>Trim, Align & Tape:</strong> Cut along the <strong>red dashed line</strong> on one sheet, align it over the matching red dashed line on the neighboring sheet using the overlapping artwork to confirm registration, and tape together before transferring to your wood blank.</li>
+      </ol>
     </div>
-  </div>
 
-  <div class="group">
-    <label for="orientationSelect">3. Page Orientation (US Letter 8.5" × 11"):</label>
-    <select id="orientationSelect">
-      <option value="auto" selected>Auto (Best Fit / Fewest Pages)</option>
-      <option value="landscape">Landscape (11" × 8.5")</option>
-      <option value="portrait">Portrait (8.5" × 11")</option>
-    </select>
-  </div>
+    <div class="about-footer">
+      Open-source browser utility powered by client-side Canvas &amp; jsPDF. View sample artwork, documentation, or report issues on
+      <a href="https://github.com/mlinnen/woodburn-template" target="_blank" rel="noopener noreferrer">GitHub</a>.
+    </div>
 
-  <div class="group">
-    <label>Calculated Page Layout:</label>
-    <input type="text" id="pageLayout" readonly style="background: #e9ecef; font-weight: 600; color: #2b579a;" value="Select an image to calculate pages">
-  </div>
-
-  <div class="group">
-    <label class="checkbox-group">
-      <input type="checkbox" id="mirrorToggle">
-      <span>Mirror Image Horizontally (For Heat / Acetone Toner Transfer)</span>
-    </label>
-  </div>
-
-  <div class="button-stack">
-    <button type="button" id="generateBtn">Generate Multi-Page PDF</button>
-    <button type="button" id="shareBtn" class="btn-secondary">Share / Print PDF</button>
-  </div>
-
-  <div class="note">
-    <strong>Printing & Assembly Tip:</strong><br>
-    • Set your printer dialog to <strong>"Actual Size"</strong> or <strong>"Scale: 100%"</strong>.<br>
-    • Trim along the <strong>red dashed lines</strong> on adjacent pages, align them over the matching red dashed lines on neighboring pages, and tape together!
+    <button type="button" id="aboutBackBtn">← Back to Generator</button>
   </div>
 </div>
 
@@ -193,6 +281,10 @@
   const installBannerText = document.getElementById('installBannerText');
   const installAppBtn = document.getElementById('installAppBtn');
   const dismissInstallBtn = document.getElementById('dismissInstallBtn');
+  const generatorView = document.getElementById('generatorView');
+  const aboutView = document.getElementById('aboutView');
+  const aboutToggleBtn = document.getElementById('aboutToggleBtn');
+  const aboutBackBtn = document.getElementById('aboutBackBtn');
   const mirrorToggle = document.getElementById('mirrorToggle');
   const previewContainer = document.getElementById('previewContainer');
   const canvas = document.getElementById('previewCanvas');
@@ -532,6 +624,53 @@
       deferredInstallPrompt = null;
       installBanner.style.display = 'none';
     });
+  }
+
+  // In-app About page navigation (preserves loaded image/settings and supports #about & Back button)
+  function setActiveView(view, syncHash = true) {
+    const showingAbout = view === 'about';
+    generatorView.hidden = showingAbout;
+    aboutView.hidden = !showingAbout;
+    aboutToggleBtn.textContent = showingAbout ? '← Back' : 'About';
+    aboutToggleBtn.setAttribute('aria-expanded', String(showingAbout));
+    window.scrollTo(0, 0);
+
+    if (syncHash) {
+      if (showingAbout) {
+        if (location.hash !== '#about') {
+          location.hash = '#about';
+        }
+      } else if (location.hash === '#about') {
+        try {
+          history.replaceState(null, '', location.pathname + location.search);
+        } catch (_) {
+          location.hash = '';
+        }
+      }
+    }
+  }
+
+  aboutToggleBtn.addEventListener('click', () => {
+    setActiveView(aboutView.hidden ? 'about' : 'generator');
+  });
+
+  aboutBackBtn.addEventListener('click', () => {
+    setActiveView('generator');
+  });
+
+  window.addEventListener('hashchange', () => {
+    setActiveView(location.hash === '#about' ? 'about' : 'generator', false);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !aboutView.hidden) {
+      setActiveView('generator');
+      aboutToggleBtn.focus();
+    }
+  });
+
+  if (location.hash === '#about') {
+    setActiveView('about', false);
   }
 </script>
 
