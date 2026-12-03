@@ -2,6 +2,7 @@
 
 ## Architecture & Source of Truth
 - **Single-File App:** `src/template_printer.html` is the sole application source file. Keep HTML, CSS, and vanilla JavaScript self-contained in this single file using `jsPDF` via CDN so it can always be opened directly from disk (`file://`) without a local server or bundler.
+- **PWA Companion Assets:** `src/manifest.webmanifest`, `src/sw.js`, and `src/icons/` provide Progressive Web App installability and offline caching (including `jsPDF`) when served over HTTPS or `localhost`. All PWA logic in `src/template_printer.html` must remain guarded so direct `file://` usage works without errors.
 - **Samples:** `samples/` holds example input artwork and generated PDF output referenced by `README.md`.
 
 ## Core Domain Invariants
@@ -17,7 +18,7 @@
    - Always render the clean (normal or horizontally mirrored) image onto an offscreen canvas (`renderCleanImageToCanvas`) when generating the JPEG for `jsPDF`. Never bake the preview canvas's red dashed split lines into the PDF image payload.
 
 ## Deployment & GitHub Pages
-- **Workflow:** `.github/workflows/deploy.yml` builds the static site on push to `main` by copying `src/template_printer.html` to `dist/index.html` and `dist/app/index.html`, then deploys `dist/` to GitHub Pages.
+- **Workflow:** `.github/workflows/deploy.yml` builds the static site on push to `main` by copying `src/template_printer.html` to `dist/index.html` and `dist/app/index.html`, along with `manifest.webmanifest`, `sw.js`, and `icons/` into both `dist/` and `dist/app/`, then deploys `dist/` to GitHub Pages.
 - **Public URLs:**
   - `https://mlinnen.github.io/woodburn-template/app`
   - `https://mlinnen.github.io/woodburn-template/`

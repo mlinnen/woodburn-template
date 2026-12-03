@@ -2,13 +2,72 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#2b579a">
+  <meta name="description" content="Convert artwork into true-to-scale (1:1) multi-page printable PDF woodburning templates.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Woodburn">
   <title>Woodburn Template Splitter</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous"></script>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 580px; margin: 30px auto; padding: 20px; background: #f8f9fa; color: #222; box-sizing: border-box; }
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 580px;
+      margin: 30px auto;
+      padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+      background: #f8f9fa;
+      color: #222;
+      box-sizing: border-box;
+      touch-action: manipulation;
+    }
     .card { background: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
     h2 { margin-top: 0; margin-bottom: 18px; font-size: 1.4rem; }
+    .install-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding: 10px 12px;
+      background: #eef2f7;
+      border: 1px solid #d0dceb;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      color: #1e3f72;
+      line-height: 1.35;
+    }
+    .install-banner-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .btn-install {
+      background: #2b579a;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      border-radius: 4px;
+      cursor: pointer;
+      width: auto;
+      font-weight: 600;
+    }
+    .btn-install:hover { background: #1e3f72; }
+    .btn-dismiss {
+      background: transparent;
+      color: #556;
+      border: none;
+      padding: 4px 8px;
+      font-size: 1.15rem;
+      line-height: 1;
+      border-radius: 4px;
+      cursor: pointer;
+      width: auto;
+      font-weight: 600;
+    }
+    .btn-dismiss:hover { background: rgba(0,0,0,0.06); color: #222; }
     .group { margin-bottom: 16px; }
     .row-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; align-items: end; }
     label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; }
@@ -18,14 +77,21 @@
     .checkbox-group span { font-weight: 600; font-size: 0.9rem; }
     #previewContainer { text-align: center; margin-bottom: 16px; display: none; }
     #previewCanvas { max-width: 100%; max-height: 55vh; width: auto; height: auto; border: 1px solid #ddd; border-radius: 4px; display: block; margin: 0 auto; }
+    .button-stack { display: flex; flex-direction: column; gap: 10px; }
     button { background: #2b579a; color: white; border: none; padding: 12px 20px; font-size: 1rem; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; }
     button:hover { background: #1e3f72; }
+    .btn-secondary { display: none; background: white; color: #2b579a; border: 2px solid #2b579a; padding: 10px 20px; }
+    .btn-secondary:hover { background: #eef2f7; }
     .note { font-size: 0.85rem; color: #555; margin-top: 15px; background: #eef2f7; padding: 10px; border-radius: 4px; line-height: 1.4; }
 
     @media (max-width: 600px) {
-      body { margin: 0; padding: 8px; }
+      body {
+        margin: 0;
+        padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+      }
       .card { padding: 14px; border-radius: 6px; }
       h2 { font-size: 1.2rem; margin-bottom: 12px; }
+      .install-banner { margin-bottom: 12px; padding: 8px 10px; font-size: 0.82rem; }
       .group { margin-bottom: 12px; }
       .row-2col { gap: 8px; margin-bottom: 12px; }
       label { margin-bottom: 4px; font-size: 0.85rem; }
@@ -34,6 +100,10 @@
       #previewContainer { margin-bottom: 12px; }
       #previewCanvas { max-height: 45vh; }
       .note { margin-top: 12px; padding: 8px 10px; font-size: 0.8rem; }
+    }
+
+    @media (display-mode: standalone) {
+      body { margin-top: 0; }
     }
 
     @media (max-width: 360px) {
@@ -45,6 +115,14 @@
 
 <div class="card">
   <h2>1:1 Woodburn Template Generator</h2>
+
+  <div id="installBanner" class="install-banner" role="region" aria-label="Install app">
+    <span id="installBannerText">Install this app for quick offline access on your device.</span>
+    <div class="install-banner-actions">
+      <button type="button" id="installAppBtn" class="btn-install">Install</button>
+      <button type="button" id="dismissInstallBtn" class="btn-dismiss" aria-label="Dismiss install banner">&times;</button>
+    </div>
+  </div>
   
   <div class="group">
     <label>1. Select Your Image:</label>
@@ -59,11 +137,11 @@
   <div class="row-2col">
     <div>
       <label for="targetWidth">2. Target Width (Inches):</label>
-      <input type="number" id="targetWidth" value="17.0" step="0.1" min="0.5">
+      <input type="number" id="targetWidth" value="17.0" step="0.1" min="0.5" inputmode="decimal">
     </div>
     <div>
       <label for="targetHeight">Target Height (Inches):</label>
-      <input type="number" id="targetHeight" placeholder="Auto (Locked Ratio)" step="0.1" min="0.5">
+      <input type="number" id="targetHeight" placeholder="Auto (Locked Ratio)" step="0.1" min="0.5" inputmode="decimal">
     </div>
   </div>
 
@@ -88,7 +166,10 @@
     </label>
   </div>
 
-  <button id="generateBtn">Generate Multi-Page PDF</button>
+  <div class="button-stack">
+    <button type="button" id="generateBtn">Generate Multi-Page PDF</button>
+    <button type="button" id="shareBtn" class="btn-secondary">Share / Print PDF</button>
+  </div>
 
   <div class="note">
     <strong>Printing & Assembly Tip:</strong><br>
@@ -107,6 +188,11 @@
   const orientationSelect = document.getElementById('orientationSelect');
   const pageLayoutDisplay = document.getElementById('pageLayout');
   const generateBtn = document.getElementById('generateBtn');
+  const shareBtn = document.getElementById('shareBtn');
+  const installBanner = document.getElementById('installBanner');
+  const installBannerText = document.getElementById('installBannerText');
+  const installAppBtn = document.getElementById('installAppBtn');
+  const dismissInstallBtn = document.getElementById('dismissInstallBtn');
   const mirrorToggle = document.getElementById('mirrorToggle');
   const previewContainer = document.getElementById('previewContainer');
   const canvas = document.getElementById('previewCanvas');
@@ -247,13 +333,22 @@
   orientationSelect.addEventListener('change', updateImageAndRatio);
   mirrorToggle.addEventListener('change', updateImageAndRatio);
 
-  generateBtn.addEventListener('click', () => {
-    if (!loadedImg) return alert('Please select an image first!');
+  function buildTemplatePdf() {
+    if (!loadedImg) {
+      alert('Please select an image first!');
+      return null;
+    }
 
     const targetW = parseFloat(widthInput.value);
     const targetH = parseFloat(heightInput.value);
     if (!targetW || targetW <= 0 || !targetH || targetH <= 0) {
-      return alert('Please enter a valid target width or height!');
+      alert('Please enter a valid target width or height!');
+      return null;
+    }
+
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+      alert('The PDF library is not loaded yet. Please connect to the internet once so it can be cached for offline use.');
+      return null;
     }
 
     const { orientation, pageW, pageH, cols, rows, totalPages, tileW, tileH } = getBestGridMetrics(targetW, targetH);
@@ -318,8 +413,126 @@
     }
 
     const suffix = mirrorToggle.checked ? '_MIRRORED' : '';
-    doc.save(`woodburn_template_${targetW.toFixed(2)}x${targetH.toFixed(2)}in_${cols}x${rows}pages_${orientation}${suffix}.pdf`);
+    const filename = `woodburn_template_${targetW.toFixed(2)}x${targetH.toFixed(2)}in_${cols}x${rows}pages_${orientation}${suffix}.pdf`;
+    return { doc, filename };
+  }
+
+  generateBtn.addEventListener('click', () => {
+    const result = buildTemplatePdf();
+    if (!result) return;
+    result.doc.save(result.filename);
   });
+
+  // Secondary Share / Print PDF button for phones & tablets supporting Web Share with files
+  const supportsPdfShare = (() => {
+    if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') {
+      return false;
+    }
+    try {
+      const probe = new File([''], 'probe.pdf', { type: 'application/pdf' });
+      return navigator.canShare({ files: [probe] });
+    } catch (_) {
+      return false;
+    }
+  })();
+
+  if (supportsPdfShare) {
+    shareBtn.style.display = 'block';
+    shareBtn.addEventListener('click', async () => {
+      const result = buildTemplatePdf();
+      if (!result) return;
+
+      const pdfBlob = result.doc.output('blob');
+      const pdfFile = new File([pdfBlob], result.filename, { type: 'application/pdf' });
+
+      try {
+        await navigator.share({
+          title: 'Woodburn Template PDF',
+          files: [pdfFile]
+        });
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        result.doc.save(result.filename);
+      }
+    });
+  }
+
+  // PWA Service Worker registration & subtle dismissible install banner (skipped on file://)
+  const isInstallableOrigin =
+    location.protocol === 'https:' ||
+    location.hostname === 'localhost' ||
+    location.hostname === '127.0.0.1';
+
+  if (isInstallableOrigin) {
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    const isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.navigator.standalone === true;
+
+    const getInstallDismissed = () => {
+      try {
+        return localStorage.getItem('woodburnInstallDismissed') === '1';
+      } catch (_) {
+        return false;
+      }
+    };
+
+    const setInstallDismissed = () => {
+      try {
+        localStorage.setItem('woodburnInstallDismissed', '1');
+      } catch (_) {}
+    };
+
+    let deferredInstallPrompt = null;
+
+    dismissInstallBtn.addEventListener('click', () => {
+      installBanner.style.display = 'none';
+      setInstallDismissed();
+    });
+
+    if (!isStandalone && !getInstallDismissed()) {
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        installBannerText.textContent = 'Install this app on your device for quick offline access.';
+        installAppBtn.style.display = 'inline-block';
+        installBanner.style.display = 'flex';
+      });
+
+      installAppBtn.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        try {
+          await deferredInstallPrompt.userChoice;
+        } finally {
+          deferredInstallPrompt = null;
+          installBanner.style.display = 'none';
+        }
+      });
+
+      // iOS / iPadOS Safari does not fire beforeinstallprompt; show a subtle Home Screen tip instead
+      const isIosDevice =
+        /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isIosSafari = isIosDevice && !/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
+
+      if (isIosSafari) {
+        installBannerText.textContent = 'Install as an app: tap Share, then "Add to Home Screen".';
+        installAppBtn.style.display = 'none';
+        installBanner.style.display = 'flex';
+      }
+    }
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      installBanner.style.display = 'none';
+    });
+  }
 </script>
 
 </body>
