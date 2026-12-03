@@ -26,6 +26,10 @@ jobs:
           mkdir -p dist/app
           cp src/template_printer.html dist/index.html
           cp src/template_printer.html dist/app/index.html
+          cp src/manifest.webmanifest src/sw.js dist/
+          cp -r src/icons dist/icons
+          cp src/manifest.webmanifest src/sw.js dist/app/
+          cp -r src/icons dist/app/icons
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

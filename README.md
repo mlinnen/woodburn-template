@@ -12,7 +12,8 @@ A lightweight, browser-based utility that converts artwork and line drawings of 
 - **Built-in Overlap & Red Dashed Alignment Guides:** Each page tile is centered on its sheet with overlapping artwork extending past the red dashed cut/alignment lines on all internal boundaries (left, right, top, and bottom), plus subtle page/grid labels (`Page X of Y (Row R, Col C)`) in the top-left corner.
 - **Live Split Preview:** Displays your uploaded artwork (including mirrored state) with live red dashed lines showing exactly where the page splits will occur before generating the PDF.
 - **Horizontal Mirroring:** One-click option to flip the image horizontally—essential when transferring patterns onto wood via **heat transfer** or **acetone toner transfer** methods.
-- **Zero Installation / Client-Side Only:** Runs entirely in your browser from a single HTML file using [jsPDF](https://github.com/parallax/jsPDF) via CDN. No server or build step required.
+- **Installable PWA & Offline Support:** Install directly onto your phone, tablet, or desktop home screen (Android, iOS/iPadOS, Chrome, Edge). Caches the app shell and `jsPDF` library for full offline PDF generation, plus a **Share / Print PDF** button on mobile devices for direct AirPrint / print / Files export.
+- **Zero Installation / Client-Side Only:** Runs entirely in your browser from a single self-contained HTML file using [jsPDF](https://github.com/parallax/jsPDF) via CDN. Still works directly from disk (`file://`) with no server or build step required.
 
 ## Project Structure
 
@@ -20,7 +21,15 @@ A lightweight, browser-based utility that converts artwork and line drawings of 
 ├── .github/workflows/
 │   └── deploy.yml                             # GitHub Actions build & Pages deployment
 ├── src/
-│   └── template_printer.html                  # Main single-file web application source
+│   ├── template_printer.html                  # Main single-file web application source
+│   ├── manifest.webmanifest                   # PWA Web App Manifest
+│   ├── sw.js                                  # Service Worker (offline shell + jsPDF caching)
+│   └── icons/                                 # Wood-grain / pyrography PWA icons
+│       ├── icon.svg
+│       ├── icon-192.png
+│       ├── icon-512.png
+│       ├── icon-maskable-512.png
+│       └── apple-touch-icon.png
 └── samples/
     ├── Haunted_House_Wood_Burn.jpg            # Example panoramic wood-burning line art
     └── woodburn_template_17x5.37in.pdf        # Example 2-page PDF output (17" x 5.37")
@@ -44,7 +53,16 @@ The [`samples/`](samples/) directory demonstrates a full workflow:
 4. **Configure Transfer Method (Optional):**
    - Leave **Mirror Image Horizontally** unchecked if you are using **graphite/carbon transfer paper** (tracing right-side up).
    - Check **Mirror Image Horizontally** if you are using a **heat tool / transfer tip** or **acetone toner transfer** (where the printed face goes down against the wood).
-5. **Generate PDF:** Click the **Generate Landscape PDF** button. Your browser will download a file named `woodburn_template_<width>x<height>in_<cols>x<rows>pages.pdf` (with `_MIRRORED` appended if mirrored).
+5. **Generate or Share PDF:** Click **Generate Multi-Page PDF** to download a file named `woodburn_template_<width>x<height>in_<cols>x<rows>pages_<orientation>.pdf` (with `_MIRRORED` appended if mirrored). On phones and tablets that support native file sharing, a secondary **Share / Print PDF** button is also shown so you can send directly to AirPrint, a printer, or Files.
+
+## Install as an App (Phone / Tablet PWA)
+
+Open **[the hosted app](https://mlinnen.github.io/woodburn-template/app)** on your phone or tablet:
+
+- **Android (Chrome / Edge):** Tap the in-app **Install** banner (or open the browser menu **⋮ → Install app / Add to Home screen**).
+- **iPhone / iPad (Safari):** Tap the **Share** button, then choose **Add to Home Screen**.
+
+Once opened online at least once, the app caches itself and `jsPDF` so you can generate 1:1 printable PDFs even when offline.
 
 ## Printing & Assembly Instructions
 
